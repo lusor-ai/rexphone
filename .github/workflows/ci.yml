@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Verify files and shell syntax
+        shell: bash
+        run: |
+          for f in \
+            Sources/RexPhone.swift \
+            Info.plist \
+            RexPhone.icns \
+            Makefile \
+            bin/rexphone \
+            bin/rexphone-pane \
+            lua/rexphone.lua \
+            bridge/phones.mjs \
+            bridge/stream.mjs \
+            bridge/device.mjs \
+            bridge/lusor.mjs \
+            bridge/server.mjs \
+            bridge/viewer.html \
+            skills/rexphone/SKILL.md \
+            README.md \
+            LICENSE; do
+            test -s "$f"
+          done
+          for f in install.sh uninstall.sh bin/rexphone bin/rexphone-pane; do
+            test -x "$f"
+            bash -n "$f"
+          done
+
+      - name: Check bridge, viewer, and Info.plist
+        shell: bash
+        run: |
+          shopt -s nullglob
+          bridge_files=(bridge/*.mjs)
+          test_files=(tests/*.test.mjs)
+          test "${#bridge_files[@]}" -gt 0
+          test "${#test_files[@]}" -gt 0
+          for f in "${bridge_files[@]}" "${test_files[@]}"; do
+            node --check "$f"
+          done
+          node --input-type=module -e 'await import("./bridge/server.mjs")'
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import vm from "node:vm";
+            const html = fs.readFileSync("bridge/viewer.html", "utf8");
+            const match = html.match(/<script>([\s\S]*?)<\/script>/);
+            if (!match) throw new Error("missing inline <script> in bridge/viewer.html");
+            new vm.Script(match[1], { filename: "bridge/viewer.html" });
+          '
+          python3 -c 'import pathlib, plistlib; plistlib.loads(pathlib.Path("Info.plist").read_bytes())'
+
+      - name: Run zero-dependency tests
+        shell: bash
+        run: |
+          shopt -s nullglob
+          test_files=(tests/*.test.mjs)
+          test "${#test_files[@]}" -gt 0
+          node --test "${test_files[@]}"
+
+  macos-build:
+    name: Build RexPhone.app (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Build RexPhone.app
+        shell: bash
+        run: make build
+
+      - name: Verify app bundle and signature
+        shell: bash
+        run: |
+          test -x build/RexPhone.app/Contents/MacOS/RexPhone
+          test -x build/RexPhone.app/Contents/Resources/rexphone
+          test -x build/RexPhone.app/Contents/Resources/rexphone-pane
+          for f in \
+            Info.plist \
+            Resources/RexPhone.icns \
+            Resources/README.md \
+            Resources/LICENSE \
+            Resources/lua/rexphone.lua \
+            Resources/skills/rexphone/SKILL.md \
+            Resources/bridge/phones.mjs \
+            Resources/bridge/stream.mjs \
+            Resources/bridge/device.mjs \
+            Resources/bridge/lusor.mjs \
+            Resources/bridge/server.mjs \
+            Resources/bridge/viewer.html; do
+            test -s "build/RexPhone.app/Contents/$f"
+          done
+          plutil -lint build/RexPhone.app/Contents/Info.plist
+          codesign --verify --strict build/RexPhone.app
+          build/RexPhone.app/Contents/Resources/rexphone --version
+          build/RexPhone.app/Contents/Resources/rexphone --help >/dev/null
+
+      - name: Run zero-dependency tests on macOS
+        shell: bash
+        run: |
+          shopt -s nullglob
+          test_files=(tests/*.test.mjs)
+          test "${#test_files[@]}" -gt 0
+          node --test "${test_files[@]}"
