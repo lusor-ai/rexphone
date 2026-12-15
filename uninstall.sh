@@ -315,6 +315,7 @@ find_rex() {
     "/opt/homebrew/bin/rex" "/usr/local/bin/rex" "$HOME/.local/bin/rex"; do
     [ -x "$candidate" ] && { echo "$candidate"; return; }
   done
+  return 0
 }
 
 rex_bin="$(find_rex)"
