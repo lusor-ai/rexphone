@@ -44,7 +44,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 You can override install paths with `APPDIR`, `PREFIX`, `SKILLDIR`, `REX_CONFIG`, and `REXPHONE_HOME`. To update an existing clone later, run `git pull && ./install.sh`.
 
-Press `Shift-Cmd-P` in Rex to open the phone picker, or run `rexphone devices` in a terminal.
+Open Rex's Command Palette (`Shift-Cmd-P` by default) and choose `Open Phone Pane`.
 
 ## Connect a phone
 
@@ -98,17 +98,17 @@ You can also install `skills/rexphone/SKILL.md` directly with `npx skills add lu
 
 ## Configuration
 
-Customize the Lua binding in `~/.config/rex/init.lua`:
+Customize RexPhone in `~/.config/rex/init.lua`:
 
 ```lua
 require("rexphone").setup{
-  key = "shift+cmd+p",
+  key = false,
   split = "right",
   ratio = 0.35,
 }
 ```
 
-Set `key = false` to keep the command palette actions without binding a keyboard shortcut.
+RexPhone doesn't bind a shortcut by default. To open the picker directly, replace `false` with an unused key combination such as `"ctrl+alt+p"`.
 
 Optional settings live in `~/.rexphone/config.json`:
 

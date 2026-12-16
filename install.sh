@@ -149,4 +149,4 @@ echo
 if [ "$skill_installed" = 1 ]; then
   echo "Installed agent skill at $skill_dst"
 fi
-echo "Installed RexPhone. Press Shift-Cmd-P in Rex, or run: rexphone devices"
+echo "Installed RexPhone. Open Rex's Command Palette (Shift-Cmd-P by default) and choose 'Open Phone Pane', or run: rexphone devices"

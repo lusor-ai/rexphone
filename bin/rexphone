@@ -931,7 +931,7 @@ case "$cmd" in
     rex_cfg="${REX_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/rex/init.lua}"
     rex_cfg_dir="$(dirname "$rex_cfg")"
     if [ -f "$rex_cfg_dir/rexphone/init.lua" ] && grep -Eqs "require[[:space:]]*\(?[\"']rexphone[\"']" "$rex_cfg" 2>/dev/null; then
-      check 1 lua "Shift-Cmd-P and palette actions wired in $rex_cfg"
+      check 1 lua "RexPhone palette actions configured in $rex_cfg"
     else
       check 0 lua "Lua module not wired in $rex_cfg. Run ./install.sh"
     fi
