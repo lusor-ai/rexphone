@@ -8,7 +8,7 @@ local APP = APPDIR .. "/RexPhone.app"
 local CLI = APP .. "/Contents/Resources/rexphone"
 
 local defaults = {
-  key = "shift+cmd+p",
+  key = false,
   split = "right",
   ratio = 0.35,
   reuse = false,

@@ -404,6 +404,9 @@ test("lua/rexphone.lua routes all palette actions through rexphone open with reu
   assert.match(lua, /local function open_via_cli/);
   assert.match(lua, /--reuse=/);
   assert.equal((lua.match(/return open_via_cli\(/g) ?? []).length, 3);
+  assert.match(lua, /local defaults = \{[\s\S]*?\bkey = false,/);
+  assert.match(lua, /if opts\.key then\s+rex\.bind\(opts\.key, "rexphone_pick"\)\s+end/);
+  assert.doesNotMatch(lua, /shift\+cmd\+p/i);
 });
 
 test("bin/rexphone-pane exits cleanly without calling /panes/close on 410 tombstone or reused blockId", async (t) => {
