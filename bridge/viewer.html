@@ -495,7 +495,9 @@
   }
 
   window.addEventListener("keydown", (ev) => {
-    if (!canControl() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (!canControl() || ev.ctrlKey || ev.metaKey) return;
+    // Option types characters such as @ on many Mac layouts.
+    if (ev.altKey && ev.key.length > 1) return;
     if (NAMED_KEYS.has(ev.key)) {
       ev.preventDefault();
       flushTyping();

@@ -1293,12 +1293,23 @@ test("viewer.html blocks blind input when disconnected or non-live and cancels a
   await flushMicrotasks();
   assert.equal(actions.length, 2);
 
+  for (const key of ["a", "n", "a"]) dispatchWindow("keydown", { key });
+  dispatchWindow("keydown", { key: "@", altKey: true });
+  for (const key of ["x", ".", "i", "o"]) dispatchWindow("keydown", { key });
+  dispatchWindow("keydown", { key: "ArrowLeft", altKey: true });
+  dispatchWindow("keydown", { key: "Dead", altKey: true });
+  dispatchWindow("keydown", { key: "ArrowLeft", ctrlKey: true, altKey: true });
+  dispatchWindow("keydown", { key: "@", ctrlKey: true, altKey: true });
+  dispatchWindow("keydown", { key: "v", metaKey: true });
+  await new Promise((resolve) => setTimeout(resolve, 460));
+  assert.deepEqual(actions.slice(2), [{ type: "type", text: "ana@x.io" }], "Option must type characters but not send named keys");
+
   ws.onclose();
   assert.equal(elements.overlay.classList.contains("hidden"), false);
   elements.screen.dispatch("pointerdown");
   elements.screen.dispatch("pointerup");
   await flushMicrotasks();
-  assert.equal(actions.length, 2, "WS disconnect must immediately block input");
+  assert.equal(actions.length, 3, "WS disconnect must immediately block input");
 });
 
 test("resolveCliTarget and discoverAll with --local-only reject bare cloud IDs even when LUSOR_API_KEY is set", async (t) => {
